@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head><script src="assets/brand-runtime.js"></script><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SE Demo</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/library.css">
+</head>
+<body><main>
+  <header><h1>SE Demo</h1><div class="links"><span class="who"><img data-rb-logo="logo" src="assets/logo.png" alt=""><span class="cu">Clutch Federal Credit Union</span></span><a href="brand.html">Change branding</a><a href="#how">How to run a demo</a></div></header>
+
+  <nav class="products" aria-label="Demos">
+    <a class="product" href="#ao" data-demo="ao"><strong>Account opening</strong><span>Open a new membership and accounts online, then the staff side.</span><span class="count"></span></a>
+    <a class="product" href="#lending" data-demo="lending"><strong>Lending</strong><span>Apply for a card, personal or auto loan online, then the staff side.</span><span class="count"></span></a>
+  </nav>
+  <p class="note" id="repeats" hidden></p>
+
+  <section id="scenarios" aria-live="polite" hidden><h2 tabindex="-1"></h2><div></div></section>
+
+  <section id="how">
+    <h2>How to run a demo</h2>
+    <ol>
+      <li>To show a prospect's name, logo and colors, open <a href="brand.html">Change branding</a> first. It covers both demos and stays in your browser. With no brand picked, both show the made-up credit union they were built with.</li>
+      <li>Pick a demo above, then a scenario. <b>Desktop</b> and <b>Phone</b> start the online application. <b>Staff</b> starts in the branch portal.</li>
+      <li>Press <kbd>→</kbd> to move on, or click through as an applicant would. On a blank form, the first press fills it in and the next one moves on. You can also type anything you like.</li>
+      <li>At the end of the application, keep pressing <kbd>→</kbd> to carry on to the staff side, where the scenario has one.</li>
+      <li>Every scenario you open from here starts fresh. To start over, leave with <kbd>G</kbd> <kbd>L</kbd> and open it again.</li>
+    </ol>
+    <p class="note">Everyone in the demos is made up, and nothing typed is sent anywhere. HAL, Recommendations, the split-screen online banking setup and the Apple Pay sheet are designs, not recordings of the product. Check what is live before promising any of them.</p>
+  </section>
+
+  <section>
+    <h2>Keyboard shortcuts</h2>
+    <table>
+      <tr><td><kbd>→</kbd> <kbd>←</kbd></td><td>Next or previous screen</td></tr>
+      <tr><td><kbd>\</kbd></td><td>Switch between desktop and phone</td></tr>
+      <tr><td><kbd>O</kbd> <kbd>A</kbd></td><td>Online application, where you left it</td></tr>
+      <tr><td><kbd>B</kbd> <kbd>R</kbd></td><td>Branch portal</td></tr>
+      <tr><td><kbd>R</kbd> <kbd>C</kbd></td><td>Recommendations</td></tr>
+      <tr><td><kbd>A</kbd> <kbd>G</kbd></td><td>The agent: HAL in lending, Activation Agent in account opening <small>(scenarios that have one)</small></td></tr>
+      <tr><td><kbd>B</kbd> <kbd>C</kbd></td><td>Branch conversations <small>(account opening)</small></td></tr>
+      <tr><td><kbd>O</kbd> <kbd>B</kbd></td><td>Online banking <small>(account opening)</small></td></tr>
+      <tr><td><kbd>H</kbd></td><td>Show or hide the bar at the bottom</td></tr>
+      <tr><td><kbd>G</kbd> <kbd>L</kbd></td><td>Leave the demo, back to this page</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Hold to see the shortcuts for the screen you are on</td></tr>
+    </table>
+    <p class="note">Two letters: press one, then the other. Letters type as usual while the cursor is in a field.</p>
+  </section>
+</main>
+<script src="../clutch-ao-demo/scenarios.js"></script><script src="../clutch-lending-demo/scenarios.js"></script><script src="assets/library.js"></script>
+<script>
+(function () {
+  var AT = { ao: '../clutch-ao-demo/', lending: '../clutch-lending-demo/' }, LIBS = window.DEMO_LIBRARIES || {}; var box = document.getElementById('scenarios'), head = box.querySelector('h2'), list = box.querySelector('div'), cards = document.querySelectorAll('[data-demo]');
+  var items = function (id) { return LIBS[id] ? LIBS[id].groups.reduce(function (a, g) { return a.concat(g.items); }, []) : []; };
+  cards.forEach(function (c) { var id = c.getAttribute('data-demo'), n = items(id).length; c.querySelector('.count').textContent = n ? n + ' scenarios' : 'Open the library'; if (!n) c.href = AT[id] + 'index.html'; });
+  // People who are in both demos, read from the two lists so this note stays true.
+  var first = function (id) { return items(id).map(function (s) { return s.person; }); }, both = first('ao').filter(function (p, i, a) { return a.indexOf(p) === i && first('lending').indexOf(p) >= 0; }).map(function (p) { return p.split(' ')[0]; });
+  if (both.length) { var note = document.getElementById('repeats'); note.textContent = (both.length > 1 ? both.slice(0, -1).join(', ') + ' and ' + both[both.length - 1] + ' are' : both[0] + ' is') + ' in both demos, with a different story in each. Nothing carries over from one to the other.'; note.hidden = false; }
+  var show = function (moved) {
+    var id = location.hash.slice(1); if (id === 'how') return; var lib = LIBS[id]; box.hidden = !lib; list.textContent = '';
+    cards.forEach(function (c) { if (lib && c.getAttribute('data-demo') === id) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); }); if (!lib) return;
+    head.textContent = lib.title; renderScenarios(list, lib, { base: AT[id], home: true }); if (moved) { head.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  };
+  addEventListener('hashchange', function () { show(true); }); show(false);
+})();
+</script>
+</body>
+</html>
