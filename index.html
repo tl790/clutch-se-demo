@@ -53,7 +53,7 @@
   cards.forEach(function (c) { var id = c.getAttribute('data-demo'), n = items(id).length; c.querySelector('.count').textContent = n ? n + ' scenarios' : 'Open the library'; if (!n) c.href = AT[id] + 'index.html'; });
   // People who are in both demos, read from the two lists so this note stays true.
   var first = function (id) { return items(id).map(function (s) { return s.person; }); }, both = first('ao').filter(function (p, i, a) { return a.indexOf(p) === i && first('lending').indexOf(p) >= 0; }).map(function (p) { return p.split(' ')[0]; });
-  if (both.length) { var note = document.getElementById('repeats'); note.textContent = (both.length > 1 ? both.slice(0, -1).join(', ') + ' and ' + both[both.length - 1] + ' are' : both[0] + ' is') + ' in both demos, with a different story in each. Nothing carries over from one to the other.'; note.hidden = false; }
+  if (both.length) { var note = document.getElementById('repeats'); note.textContent = (both.length > 1 ? both.slice(0, -1).join(', ') + ' and ' + both[both.length - 1] + ' are' : both[0] + ' is') + ' in both demos, with the same details in each. The demos run on their own: an account opened in one does not show in the other.'; note.hidden = false; }
   var show = function (moved) {
     var id = location.hash.slice(1); if (id === 'how') return; var lib = LIBS[id]; box.hidden = !lib; list.textContent = '';
     cards.forEach(function (c) { if (lib && c.getAttribute('data-demo') === id) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); }); if (!lib) return;
