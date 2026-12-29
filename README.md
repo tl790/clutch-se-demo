@@ -1,4 +1,4 @@
-# SE Demo
+# Clutch Federal Credit Union demo
 
 The home page of two clickable demos, account opening and lending, and the one page where their branding is set.
 Open https://tl790.github.io/clutch-se-demo/. How to run a demo and the keyboard shortcuts are on the page.

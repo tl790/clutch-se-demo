@@ -2,14 +2,22 @@
 <html lang="en">
 <head><script src="assets/brand-runtime.js"></script><meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SE Demo</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/library.css">
+<title>Clutch Federal Credit Union · Demo</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/library.css">
 </head>
-<body><main>
-  <header><h1>SE Demo</h1><div class="links"><span class="who"><img data-rb-logo="logo" src="assets/logo.png" alt=""><span class="cu">Clutch Federal Credit Union</span></span><a href="brand.html">Change branding</a><a href="#how">How to run a demo</a></div></header>
-
+<body class="home"><header class="band"><div>
+  <h1>Clutch Federal Credit Union</h1>
+  <nav class="band-links" aria-label="Page"><a class="band-btn" href="brand.html">Change branding</a><a href="#how">How to run a demo</a></nav>
+</div></header>
+<section class="look" aria-label="Brand in use"><div>
+  <img class="look-logo" data-rb-logo="logo" src="assets/logo.png" alt="Logo in color">
+  <ul class="look-colors"><li><i class="c-main"></i><b>Main</b><small></small></li><li><i class="c-dark"></i><b>Dark</b><small></small></li><li><i class="c-light"></i><b>Light</b><small></small></li><li><i class="c-tint"></i><b>Tint</b><small></small></li></ul>
+  <div class="look-cards"><img data-rb-card="credit-lending" data-rb-art="Cash Rewards" src="../clutch-lending-demo/assets/card-cash.png" alt="Cash Rewards card"></div>
+</div></section>
+<main>
   <nav class="products" aria-label="Demos">
     <a class="product" href="#ao" data-demo="ao"><strong>Account opening</strong><span>Open a new membership and accounts online, or in the branch by staff.</span><span class="count"></span></a>
     <a class="product" href="#lending" data-demo="lending"><strong>Lending</strong><span>Apply for a card, personal or auto loan, refinance a car or roll debts into one loan, online or in the branch by staff.</span><span class="count"></span></a>
+    <a class="product wide" href="#both" data-demo="both"><strong>Full walkthrough</strong><span>Account opening and lending in one story: a new member joins and takes a credit card in the same sitting.</span><span class="count"></span></a>
   </nav>
   <p class="note" id="repeats" hidden></p>
 
@@ -48,18 +56,30 @@
 <script src="../clutch-ao-demo/scenarios.js"></script><script src="../clutch-lending-demo/scenarios.js"></script><script src="assets/library.js"></script>
 <script>
 (function () {
-  var AT = { ao: '../clutch-ao-demo/', lending: '../clutch-lending-demo/' }, LIBS = window.DEMO_LIBRARIES || {}; var box = document.getElementById('scenarios'), head = box.querySelector('h2'), list = box.querySelector('div'), cards = document.querySelectorAll('[data-demo]');
+  var AT = { ao: '../clutch-ao-demo/', lending: '../clutch-lending-demo/' }, LIBS = window.DEMO_LIBRARIES || {}; var ORIGINAL = LIBS, both = []; LIBS = {};
+  // Scenarios that open accounts and lend (groups marked combined in either list) are a category of their own, each still run by its own demo.
+  Object.keys(ORIGINAL).forEach(function (id) { var l = ORIGINAL[id]; LIBS[id] = { title: l.title, groups: l.groups.filter(function (g) { if (g.combined) g.items.forEach(function (s) { both.push(Object.assign({ base: AT[id] }, s)); }); return !g.combined; }) }; });
+  if (both.length) LIBS.both = { title: 'Full walkthrough', groups: [{ title: 'Full walkthrough', untitled: true, items: both }] };
+  var box = document.getElementById('scenarios'), head = box.querySelector('h2'), list = box.querySelector('div'), cards = document.querySelectorAll('[data-demo]');
   var items = function (id) { return LIBS[id] ? LIBS[id].groups.reduce(function (a, g) { return a.concat(g.items); }, []) : []; };
-  cards.forEach(function (c) { var id = c.getAttribute('data-demo'), n = items(id).length; c.querySelector('.count').textContent = n ? n + ' scenarios' : 'Open the library'; if (!n) c.href = AT[id] + 'index.html'; });
+  cards.forEach(function (c) { var id = c.getAttribute('data-demo'), n = items(id).length; c.querySelector('.count').textContent = n ? n + ' scenarios' : 'Open the library'; if (!n) { if (AT[id]) c.href = AT[id] + 'index.html'; else c.hidden = true; } });
   // People who are in both demos, read from the two lists so this note stays true.
-  var first = function (id) { return items(id).map(function (s) { return s.person; }); }, both = first('ao').filter(function (p, i, a) { return a.indexOf(p) === i && first('lending').indexOf(p) >= 0; }).map(function (p) { return p.split(' ')[0]; });
-  if (both.length) { var note = document.getElementById('repeats'); note.textContent = (both.length > 1 ? both.slice(0, -1).join(', ') + ' and ' + both[both.length - 1] + ' are' : both[0] + ' is') + ' in both demos, with the same details in each. The demos run on their own: an account opened in one does not show in the other.'; note.hidden = false; }
+  var first = function (id) { return items(id).map(function (s) { return s.person; }); }, shared = first('ao').filter(function (p, i, a) { return a.indexOf(p) === i && first('lending').indexOf(p) >= 0; }).map(function (p) { return p.split(' ')[0]; });
+  if (shared.length) { var note = document.getElementById('repeats'); note.textContent = (shared.length > 1 ? shared.slice(0, -1).join(', ') + ' and ' + shared[shared.length - 1] + ' are' : shared[0] + ' is') + ' in both demos, with the same details in each. Those run on their own: an account opened in one does not show in the other. The scenarios under Full walkthrough carry over.'; note.hidden = false; }
   var show = function (moved) {
     var id = location.hash.slice(1); if (id === 'how') return; var lib = LIBS[id]; box.hidden = !lib; list.textContent = '';
     cards.forEach(function (c) { if (lib && c.getAttribute('data-demo') === id) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); }); if (!lib) return;
-    head.textContent = lib.title; renderScenarios(list, lib, { base: AT[id], home: true }); if (moved) { head.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    head.textContent = lib.title; renderScenarios(list, lib, { base: AT[id], home: true, from: id === 'both' ? 'both' : 'home' }); if (moved) { head.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   };
   addEventListener('hashchange', function () { show(true); }); show(false);
+})();
+</script>
+<script>
+// The strip under the name: each color says its own code, and a light main color gets dark words.
+(function () {
+  var C = window.CLUTCH_BRAND, hex = function (e) { return C.rgbToHex(getComputedStyle(e).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number)); };
+  document.querySelectorAll('.look-colors li').forEach(function (l) { l.querySelector('small').textContent = hex(l.querySelector('i')).toUpperCase(); });
+  if (C.whiteContrast(hex(document.querySelector('.band'))) < 2.5) document.querySelector('.band').classList.add('pale');
 })();
 </script>
 </body>

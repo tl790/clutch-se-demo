@@ -5,7 +5,7 @@
 // credit and credit2 are the lending demo's two cards (Cash Rewards, Low Rate); credit is also the account opening demo's credit card.
 // site/brand.cjs prepares the pages for this: each Clutch purple becomes var(--rb-<hex>, <the purple>), each logo gets data-rb-logo.
 (function (root) {
-  var SOURCE = '#7146b5'; var SHADES = ['#7146b5']; var KEY = 'clutch-ao-brand';
+  var SOURCE = '#7146b5'; var SHADES = ['#7146b5','#432a6d','#a58bd6','#e4daf3']; var KEY = 'clutch-ao-brand';
 
   // ---- Colors: a shade of the Clutch purple becomes the same mix (with white, or toward black) of the new color. ----
   var hexToRgb = function (hex) { var h = String(hex).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
