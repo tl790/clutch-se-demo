@@ -27,15 +27,36 @@
   details { margin: 0 0 18px; border-top: 1px solid var(--line); padding-top: 14px; } summary { font-weight: 600; cursor: pointer; } .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; } .pics .l { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px; font-weight: 600; } .pics .l button { height: auto; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; } .err { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: #fef3f2; color: #b42318; }
   .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; } .tabs span { width: 116px; font-weight: 600; } .frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1440 / 900; border: 1px solid var(--line); border-radius: 12px; background: #fff; } .frame iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px 24px; align-items: start; } .two h2 { grid-column: 1 / -1; margin: 0; font-size: 1.2rem; outline: 0; } .two h3 { margin: 0 0 4px; font-size: 1.1rem; } .two .card > p { margin: 0 0 16px; color: var(--muted); } @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .steps { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; } .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } @media (max-width: 600px) { .pair { grid-template-columns: 1fr; } }
+  .steps b { display: block; margin-bottom: 8px; } .steps p { margin: 0 0 10px; font-size: 14px; } .steps input[type=text] { margin-bottom: 8px; } #prompt { width: 100%; height: 320px; margin-top: 16px; padding: 12px; border: 1px solid #c5cbd6; border-radius: 10px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; color: inherit; background: #fafbfd; resize: vertical; }
 </style>
 </head>
 <body><main>
   <header><h1>Branding</h1><a href="index.html">Demo home</a></header>
   <div class="chips" id="chips" role="group" aria-label="Brands"></div>
   <p class="err" id="err" role="alert" hidden></p>
+  <section class="two" id="new" aria-labelledby="new-h" hidden>
+    <h2 id="new-h" tabindex="-1">New brand: how do you want to make it?</h2>
+    <div class="card">
+      <h3>Do it with Claude</h3>
+      <p>Claude makes one brand file with the logo, colors, cards and account names. You open it here and it fills in everything.</p>
+      <ol class="steps">
+        <li><b>1. Say which credit union, then copy the prompt</b><div class="pair"><input type="text" id="askName" autocomplete="off" maxlength="80" aria-label="Credit union for the prompt" placeholder="Credit union name"><input type="text" id="askSite" autocomplete="off" maxlength="120" aria-label="Website for the prompt" placeholder="Website, for example acmecu.org"></div><div class="row"><button type="button" class="btn main" id="copy">Copy prompt</button><button type="button" id="see" aria-expanded="false" aria-controls="prompt">Read it first</button></div><small class="note" id="copied" role="status"></small><textarea id="prompt" readonly hidden aria-label="The prompt" spellcheck="false"></textarea></li>
+        <li><b>2. Paste it into your Claude</b><p><strong>Just used the rebrand skill?</strong> Paste it into that same chat. Claude reuses the logo, colors, cards and names it already has.</p><p><strong>Starting fresh?</strong> Paste it into a new chat and attach the logo, plus pictures of the credit and debit cards if you have them.</p></li>
+        <li><b>3. Open the file Claude gives you</b><p>It ends in .json. If something is wrong with it, this page says what to tell Claude.</p><label class="btn main">Open a brand file<input type="file" accept=".json,application/json" data-open hidden></label></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Build it yourself</h3>
+      <p>Upload the logo and type the name. The main color, white logo and tab icon are made from the logo, and you can change them.</p>
+      <p>Card pictures, a start page photo, and account and card names are optional.</p>
+      <button type="button" class="btn main" id="manual">Start with a logo</button>
+    </div>
+  </section>
   <div class="cols">
     <div class="card">
-      <div id="builtin"><p style="margin:0 0 16px">Both demos, account opening and lending, are showing the Clutch brand. Add a brand to show them as another credit union.</p><div class="row"><button type="button" class="btn main" data-new>New brand</button><label class="btn">Open a brand file<input type="file" accept=".json,application/json" data-open hidden></label></div></div>
+      <div id="builtin"><p style="margin:0 0 16px">Both demos, account opening and lending, are showing the Clutch brand. Add a brand to show them as another credit union.</p><div class="row"><button type="button" class="btn main" data-new>New brand</button><button type="button" id="have">Open a brand file</button></div></div>
       <form id="form" hidden>
         <div class="f"><span class="l" id="l-logo">Logo</span><div class="drop" data-drop="logo"><span></span><input type="file" accept="image/*" aria-labelledby="l-logo"></div><small>PNG, SVG or JPG. The main color, the white header logo and the tab icon are made from it.</small></div>
         <div class="f"><label for="name">Credit union name</label><input type="text" id="name" autocomplete="off" maxlength="80"></div>
@@ -54,7 +75,7 @@
 <script>window.CLUTCH_BRAND_OFF = true;</script><script src="assets/brand-runtime.js"></script>
 <script>
 (function () {
-  var C = window.CLUTCH_BRAND; var $ = function (s, r) { return (r || document).querySelector(s); }; var brands = []; var cur = null;
+  var C = window.CLUTCH_BRAND; var $ = function (s, r) { return (r || document).querySelector(s); }; var brands = []; var cur = null, adding = false;
   var PICS = [['white', 'White logo', 'For the colored header', 'dark'], ['icon', 'Browser tab icon', 'Square'], ['photo', 'Start page photo', 'Wide'], ['debit', 'Debit card', 'Card front'], ['debit2', 'Second debit card', 'Card front'], ['credit', 'Credit card', 'Card front'], ['credit2', 'Low Rate card', 'Card front, lending']];
   // The one branding page of both demos, whose screens are one folder over. Their own brand.html addresses lead here.
   var AT = { ao: '../clutch-ao-demo/', lending: '../clutch-lending-demo/' };
@@ -122,11 +143,11 @@
   // ---- The form ----
   var shortOf = function (n) { return n.replace(/\bFederal Credit Union\b/i, 'FCU').replace(/\bCredit Union\b/i, 'CU').trim(); };
   var newBrand = function () { return { id: 'b' + Date.now().toString(36), name: '', short: '', primary: '#1d5fa8', autoShort: true, autoColor: true, autoWhite: true, autoIcon: true, colors: [] }; };
-  var choose = function (b) { cur = b; fail(''); clearTimeout(timer); use(b); paint(); preview(); if (b && !b.name) $('#name').focus(); };
+  var choose = function (b) { cur = b; adding = false; fail(''); clearTimeout(timer); use(b); paint(); preview(); if (b && !b.name) $('#name').focus(); };
   var fill = function (box, src, words) { var s = $('span', box); s.textContent = ''; if (src) { var i = new Image(); i.src = src; i.alt = ''; s.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0'; s.appendChild(i); } else { s.style.cssText = ''; s.textContent = words; } };
   var paint = function () {
     var chips = $('#chips'); chips.textContent = ''; var chip = function (label, color, on, fn) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (color) { var i = document.createElement('i'); i.style.background = color; b.appendChild(i); } b.appendChild(document.createTextNode(label)); b.addEventListener('click', fn); chips.appendChild(b); };
-    chip('Clutch', C.SOURCE, !cur, function () { choose(null); }); brands.forEach(function (b) { chip(b.name || 'New brand', b.primary, cur === b, function () { choose(b); }); }); if (cur) chip('+ New brand', null, false, add);
+    chip('Clutch', C.SOURCE, !cur && !adding, function () { choose(null); }); brands.forEach(function (b) { chip(b.name || 'New brand', b.primary, cur === b && !adding, function () { choose(b); }); }); if (cur || adding) chip('+ New brand', null, adding, ask); $('#new').hidden = !adding; $('.cols').hidden = adding;
     $('#builtin').hidden = !!cur; $('#form').hidden = !cur; if (!cur) return;
     [['#name', cur.name], ['#short', cur.short], ['#hex', cur.primary], ['#creditName', cur.creditName || ''], ['#credit2Name', cur.credit2Name || '']].forEach(function (x) { var i = $(x[0]); if (i !== document.activeElement) i.value = x[1]; }); $('#pick').value = cur.primary; $('#eg').textContent = cur.short || 'Acme CU'; document.documentElement.style.setProperty('--p', cur.primary);
     document.querySelectorAll('[data-name]').forEach(function (i) { var k = i.getAttribute('data-name'); if (i !== document.activeElement) i.value = (top(k) ? cur[k] : (cur.names || {})[k]) || ''; });
@@ -140,8 +161,10 @@
     n.addEventListener('input', function () { if (top(x[0])) cur[x[0]] = n.value; else { cur.names = Object.assign({}, cur.names); if (n.value.trim()) cur.names[x[0]] = n.value; else delete cur.names[x[0]]; } changed(); }); });
   var strings = function (o, max) { var r = {}; C.NAMES.forEach(function (n) { if (o && typeof o[n] === 'string' && o[n].trim()) r[n] = o[n].slice(0, max); }); return r; };
   var setColor = function (c) { cur.primary = c.toLowerCase(); cur.autoColor = false; $('#hex').value = cur.primary; changed(); };
+  // New brand asks first: with Claude, or by hand. The brand in use stays until one is made.
+  var ask = function () { adding = true; fail(''); paint(); $('#new-h').focus(); };
   var add = function () { var b = newBrand(); brands.push(b); choose(b); };
-  var frame = $('#prev'); var preview = function () { frame.src = 'about:blank'; setTimeout(function () { frame.src = screen; }, 0); };
+  var frame = $('#prev'); var preview = function () { scale(); frame.src = 'about:blank'; setTimeout(function () { frame.src = screen; }, 0); };
   var scale = function () { frame.style.transform = 'scale(' + frame.parentElement.clientWidth / 1440 + ')'; }; addEventListener('resize', scale); scale();
   GROUPS.forEach(function (g) { var row = document.createElement('div'); row.className = 'tabs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', g[0] + ' screens'); var l = document.createElement('span'); l.textContent = g[0]; row.appendChild(l); $('#tabs').appendChild(row); g[1].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.setAttribute('aria-pressed', x[1] === screen ? 'true' : 'false'); b.addEventListener('click', function () { screen = x[1]; document.querySelectorAll('#tabs button').forEach(function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); preview(); }); row.appendChild(b); }); });
   PICS.forEach(function (x) { var d = document.createElement('div'); d.innerHTML = '<span class="l"><span id="l-' + x[0] + '">' + x[1] + '</span><button type="button" data-clear="' + x[0] + '" aria-label="Reset ' + x[1].toLowerCase() + '">Reset</button></span><div class="drop small ' + (x[3] || '') + '" data-drop="' + x[0] + '"><span></span><input type="file" accept="image/*" aria-labelledby="l-' + x[0] + '"></div>'; if (x[0] === 'photo') { var n = document.createElement('label'); n.className = 'tick'; n.innerHTML = '<input type="checkbox" id="noPhoto"> No photo'; n.firstChild.addEventListener('change', function (e) { setNoPhoto(e.target.checked); }); d.appendChild(n); } $('#pics').appendChild(d); });
@@ -156,13 +179,52 @@
   $('#pick').addEventListener('input', function (e) { setColor(e.target.value); });
   $('#hex').addEventListener('input', function (e) { var v = e.target.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { cur.primary = v.toLowerCase(); cur.autoColor = false; changed(); } });
   $('#darker').addEventListener('click', function () { var c = C.hexToRgb(cur.primary); while (C.whiteContrast(C.rgbToHex(c)) < 4.5) c = c.map(function (v) { return v * 0.97; }); setColor(C.rgbToHex(c)); });
-  $('#form').addEventListener('submit', function (e) { e.preventDefault(); }); $('[data-new]').addEventListener('click', add);
+  $('#form').addEventListener('submit', function (e) { e.preventDefault(); }); $('[data-new]').addEventListener('click', ask); $('#manual').addEventListener('click', add); $('#have').addEventListener('click', function () { $('[data-open]').click(); });
   $('#del').addEventListener('click', function () { if (!confirm('Delete ' + (cur.name || 'this brand') + ' from this browser?')) return; var id = cur.id; clearTimeout(timer); brands = brands.filter(function (b) { return b.id !== id; }); db('readwrite', function (s) { return s.delete(id); }).catch(function () { /* nothing saved */ }); choose(null); });
   $('#save').addEventListener('click', function () { if (!cur.name.trim()) { fail('Add the credit union name first.'); $('#name').focus(); return; } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({ file: 'clutch-demo-brand' }, cur))], { type: 'application/json' })); a.download = cur.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-brand.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
-  $('[data-open]').addEventListener('change', function (e) {
-    var f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    f.text().then(function (t) { var o = JSON.parse(t); if (o.file !== 'clutch-demo-brand' || !C.valid(o)) throw 0; var b = newBrand(); ['name', 'short', 'primary'].forEach(function (k) { b[k] = String(o[k] || ''); }); ['autoShort', 'autoColor', 'autoWhite', 'autoIcon'].forEach(function (k) { b[k] = !!o[k]; }); b.noPhoto = !!o.noPhoto; b.colors = (Array.isArray(o.colors) ? o.colors : []).filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); }); ['creditName', 'credit2Name', 'debitName', 'debit2Name'].forEach(function (k) { if (typeof o[k] === 'string') b[k] = o[k].slice(0, 48); }); b.names = strings(o.names, 48); b.about = strings(o.about, 300); b.hide = (Array.isArray(o.hide) ? o.hide : []).filter(function (n) { return n === 'Classic Checking'; }); ['logo', 'white', 'icon', 'photo', 'debit', 'debit2', 'credit', 'credit2'].forEach(function (k) { if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o[k] || '')) b[k] = o[k]; }); brands.push(b); choose(b); changed(); }).catch(function () { fail('That is not a brand file from this page.'); });
-  });
+  // A file saved from this page has an id and finished pictures. One written by Claude has neither: its pictures go through the same steps as uploaded ones
+  // (sized, background cut away, white logo and tab icon made from the logo). What is wrong is said in words that can be pasted back to Claude.
+  var KINDS = ['logo', 'white', 'icon', 'photo', 'debit', 'debit2', 'credit', 'credit2'], PICTURE = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+  var toFile = function (u) { var m = u.match(/^data:([^;]+);base64,(.*)$/), t = atob(m[2]), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return new Blob([a], { type: m[1] }); };
+  var openBrand = function (t) {
+    var o; try { o = JSON.parse(t); } catch (e) { throw new Error('That file is not valid JSON.'); }
+    if (!o || o.file !== 'clutch-demo-brand') throw new Error('That is not a brand file: it needs "file": "clutch-demo-brand".'); if (typeof o.name !== 'string' || !o.name.trim()) throw new Error('The brand file has no "name".');
+    if (!C.valid(o)) throw new Error('"primary" in the brand file has to be a color like #1d5fa8.');
+    var made = !o.id, pics = KINDS.filter(function (k) { return o[k]; }), wrong = pics.filter(function (k) { return !PICTURE.test(o[k]); });
+    if (made && wrong.length) throw new Error('These pictures are not embedded correctly in the brand file: ' + wrong.join(', ') + '. Each has to be a base64 data address, for example data:image/png;base64,...');
+    var files = {}, unread = []; return Promise.all(!made ? [] : pics.map(function (k) { return Promise.resolve().then(function () { files[k] = toFile(o[k]); return readImage(files[k]); }).catch(function () { unread.push(k); }); })).then(function () {
+      if (unread.length) throw new Error('These pictures in the brand file are damaged: ' + unread.join(', ') + '. Embed them again from the original files.');
+      var b = newBrand(); b.name = o.name.trim().slice(0, 80); b.primary = o.primary.toLowerCase(); b.short = String(o.short || (made ? shortOf(b.name) : '')).slice(0, 40);
+      if (made) { b.autoShort = !o.short; b.autoColor = false; b.autoWhite = !o.white; b.autoIcon = !o.icon; } else ['autoShort', 'autoColor', 'autoWhite', 'autoIcon'].forEach(function (k) { b[k] = !!o[k]; });
+      b.noPhoto = made ? !o.photo : !!o.noPhoto; b.colors = (Array.isArray(o.colors) ? o.colors : []).filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); }); ['creditName', 'credit2Name', 'debitName', 'debit2Name'].forEach(function (k) { if (typeof o[k] === 'string') b[k] = o[k].slice(0, 48); });
+      b.names = strings(o.names, 48); b.about = strings(o.about, 300); b.hide = (Array.isArray(o.hide) ? o.hide : []).filter(function (n) { return n === 'Classic Checking'; });
+      if (!made) pics.forEach(function (k) { if (!wrong.includes(k)) b[k] = o[k]; }); else if (b.noPhoto) b.photo = WHITE;
+      brands.push(b); choose(b); if (made) pics.forEach(function (k) { setPicture(k, files[k]); }); changed();
+    });
+  };
+  $('[data-open]').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(openBrand).catch(function (x) { fail(x.message + ' If Claude made it, paste this message back to Claude.'); }); });
+
+  // ---- The prompt. The built names come from brand-runtime.js, so a new account in the demos is asked for by itself. ----
+  // What each one is in the demos, so Claude can match it to the right product. A name with no line here fails capture/home.cjs.
+  var WHAT = { 'Share Savings': 'the required membership savings account', 'Regular Savings': 'the same membership savings account, as the lending demo calls it', 'Special Purpose Savings': 'an extra savings account for a goal', "Kid's Club Savings": 'savings for children', 'Rewards Checking': 'the top personal checking, earns dividends or rewards', 'Freedom Checking': 'the most popular everyday checking', 'Classic Checking': 'a third, basic checking', 'Everyday Checking': 'the everyday checking, as the lending demo calls it', 'Free Checking': 'teen or youth checking', 'Money Market Account': 'personal money market',
+    'Business Share Savings': 'the required business savings account', 'Business Choice Checking': 'the main business checking', 'Business Non-Profit Checking': 'checking for nonprofits', 'Business Money Market': 'business money market', 'Visa Signature': 'their top rewards card, usually the same as "creditName"', 'Visa Platinum': 'their low rate card, usually the same as "credit2Name"', 'Visa Gold': 'another card', 'Visa Classic': 'their basic or secured card' };
+  var promptText = function () {
+    var name = $('#askName').value.trim(), site = $('#askSite').value.trim();
+    return ['Make a brand file for the Clutch clickable demo: one JSON file I open on the demo\'s branding page to show the demo as a real credit union.', '',
+      'Credit union: ' + (name || '[ask me if it is not already clear from this chat]'), 'Website: ' + (site || '[find it, or ask me]'), '',
+      'WHERE TO GET THE BRAND, in this order', '1. This chat, if we just rebranded a demo here: use the logo, main color, card pictures, and account and card names from that work. Only read those files, change nothing in them.', '2. The pictures I attached and any names I typed.', '3. The credit union\'s own website, for its main color and for what its accounts and cards are really called.',
+      'Look at each picture before using it, so the right card goes in the right field. Never draw a logo or invent a product name. If you cannot get the logo, ask me for it. Leave out any other field you cannot find: the demo has a stand-in for it.', '',
+      'THE FILE', 'Plain JSON. Required: "file", "name", "short", "primary" and "logo". Everything else is optional.', JSON.stringify({ file: 'clutch-demo-brand', name: 'Full credit union name', short: 'Short name, used in "Welcome to ..."', primary: '#1d5fa8', logo: 'data:image/png;base64,...', white: 'data:image/png;base64,...', icon: 'data:image/png;base64,...', photo: 'data:image/jpeg;base64,...', credit: 'data:image/png;base64,...', credit2: 'data:image/png;base64,...', creditName: 'Their cash back or rewards card', credit2Name: 'Their low rate card', debit: 'data:image/png;base64,...', debit2: 'data:image/png;base64,...', debitName: 'Their debit card', debit2Name: 'Their second debit card design', names: { 'Share Savings': 'What they call it' }, about: { 'Share Savings': 'One or two sentences in their words' }, hide: ['Classic Checking'] }, null, 2), '',
+      'RULES', '- "file" is exactly "clutch-demo-brand". Do not add an "id".', '- "short" is what they call themselves in a sentence, for example "Welcome to Acme". Drop "Federal Credit Union" unless they always say it, and tell me what you chose.', '- "primary" is their main brand color, # and six characters. White button text has to be readable on it.', '- Pictures are base64 data addresses (PNG, JPG, WebP or SVG). Write them with a script from the real image files, never by hand. Keep logos up to 900 px wide, cards up to 640 px and a photo up to 1600 px.',
+      '- "logo" is the full color logo, the version meant for white. Transparent or on plain white are both fine: the page cuts a plain background away. The page also makes the white logo and the tab icon from it, so add "white" or "icon" only if you have the real ones. "white" needs a transparent background.', '- "photo" is the background of the start page. Leave it out unless the credit union really uses one: the page is then plain white.', '- "credit", "credit2", "debit" and "debit2" are card fronts, landscape, cropped to the card itself. "credit" and "creditName" are their cash back or rewards card, "credit2" and "credit2Name" their low rate card. Leave out "debitName" if their debit card has no name of its own.',
+      '- "names" gives our accounts and cards their names, up to 48 characters. Use the closest product they have and leave out any with no match. Rewards, Freedom and Classic Checking are listed side by side, so never give two of them the same product. Anywhere else the same product can be used twice.', '- "about" is the text under an account, up to 300 characters, with the same keys as "names" but no cards. Take it from their site or our rebrand, shortened if needed. Leave out any you have no text for.', '- "hide" can only hold "Classic Checking". Use it if they have fewer than three personal checking accounts, not counting youth accounts, and then leave it out of "names". Otherwise leave "hide" out.', '',
+      'OUR ACCOUNTS AND CARDS (copy these keys exactly)'].concat(C.NAMES.map(function (n) { return '- ' + JSON.stringify(n) + ': ' + (WHAT[n] || ''); }), ['',
+      'BEFORE YOU GIVE IT TO ME', 'Run a script that checks the JSON parses, every picture in it opens, "primary" is a valid color and every key in "names" and "about" is on the list above. Then:', '1. Give me the file, named like acme-credit-union-brand.json, and say where you saved it.', '2. List what you used for each field and where it came from, what you left out, and anything I should double-check.', '3. Tell me to open it at ' + location.href.split(/[?#]/)[0] + ' with "Open a brand file". If I paste back an error from that page, fix the file.', '',
+      'Keep the file on my computer. Do not publish it or add it to a repo.']).join('\n');
+  };
+  var showPrompt = function () { $('#prompt').value = promptText(); }; ['#askName', '#askSite'].forEach(function (q) { $(q).addEventListener('input', function () { showPrompt(); $('#copied').textContent = ''; }); }); showPrompt();
+  var seePrompt = function (on) { $('#prompt').hidden = !on; $('#see').setAttribute('aria-expanded', String(on)); $('#see').textContent = on ? 'Hide the prompt' : 'Read it first'; }; $('#see').addEventListener('click', function () { seePrompt($('#prompt').hidden); });
+  $('#copy').addEventListener('click', function () { var done = function () { $('#copied').textContent = 'Copied. Paste it into Claude.'; }, byHand = function () { seePrompt(true); $('#prompt').focus(); $('#prompt').select(); $('#copied').textContent = 'Your browser blocked copying. The prompt is selected below: copy it from there.'; }; try { navigator.clipboard.writeText(promptText()).then(done, byHand); } catch (e) { byHand(); } });
 
   db('readonly', function (s) { return s.getAll(); }).catch(function () { return []; }).then(function (all) {
     brands = (all || []).filter(C.valid); var on = null; try { on = JSON.parse(localStorage.getItem(C.KEY) || 'null'); } catch (e) { /* none */ }
