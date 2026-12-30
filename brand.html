@@ -43,6 +43,7 @@
         <div class="f"><label for="hex">Main color</label><div class="color"><input type="color" id="pick" aria-label="Pick the main color"><input type="text" id="hex" maxlength="7" spellcheck="false"><span id="sws" class="row"></span></div><p class="warn" id="warn" hidden><span></span><button type="button" id="darker">Use a darker shade</button></p></div>
         <details><summary>More pictures (optional)</summary><div class="pics" id="pics"></div></details>
         <details><summary>Credit card names (optional)</summary><div class="f" style="margin-top:12px"><label for="creditName">Cash Rewards card</label><input type="text" id="creditName" autocomplete="off" maxlength="48"></div><div class="f"><label for="credit2Name">Low Rate card</label><input type="text" id="credit2Name" autocomplete="off" maxlength="48"><small>Shown in the lending demo. Left blank, the short name goes in front of the built card names.</small></div></details>
+        <details><summary>Account and debit card names (optional)</summary><p class="note" style="margin:12px 0 0">Left blank, the name above the box stays.</p><div id="names"></div></details>
         <div class="row"><a class="btn main" href="index.html">Open a demo</a><button type="button" id="save">Download brand file</button><button type="button" id="del">Delete</button></div>
         <p class="note">Changes save as you make them, in this browser only, and show in both demos, account opening and lending. Anyone else opening a demo sees Clutch. To use the brand on another computer, download its file and open it there.</p>
       </form>
@@ -54,7 +55,7 @@
 <script>
 (function () {
   var C = window.CLUTCH_BRAND; var $ = function (s, r) { return (r || document).querySelector(s); }; var brands = []; var cur = null;
-  var PICS = [['white', 'White logo', 'For the colored header', 'dark'], ['icon', 'Browser tab icon', 'Square'], ['photo', 'Start page photo', 'Wide'], ['debit', 'Debit card', 'Card front'], ['credit', 'Credit card', 'Card front'], ['credit2', 'Low Rate card', 'Card front, lending']];
+  var PICS = [['white', 'White logo', 'For the colored header', 'dark'], ['icon', 'Browser tab icon', 'Square'], ['photo', 'Start page photo', 'Wide'], ['debit', 'Debit card', 'Card front'], ['debit2', 'Second debit card', 'Card front'], ['credit', 'Credit card', 'Card front'], ['credit2', 'Low Rate card', 'Card front, lending']];
   // The one branding page of both demos, whose screens are one folder over. Their own brand.html addresses lead here.
   var AT = { ao: '../clutch-ao-demo/', lending: '../clutch-lending-demo/' };
   var AO = [['Start', 'r1/desktop/01-get-started.html'], ['Accounts', 'r1/desktop/08b-products-recommended.html'], ['Card or Apple Pay', 'r1/desktop/20-card-entry.html'], ['Online banking setup', 'r1/desktop/23-enrollment.html'], ['Online banking', 'r1/desktop/33-online-banking.html'], ['Loans', 'r1/desktop/26-lending-home.html']];
@@ -100,7 +101,7 @@
     if (!cur) return; var b = cur;
     var svg = /svg/.test(file.type); readImage(file).then(function (img) {
       if (kind === 'photo') { var ph = fitted(img, 1600, 1100, svg), flat = canvas(ph.width, ph.height), g = flat.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, flat.width, flat.height); g.drawImage(ph, 0, 0); b.photo = flat.toDataURL('image/jpeg', 0.8); b.noPhoto = false; }
-      else if (/^(debit|credit2?)$/.test(kind)) b[kind] = fitted(img, 640, 420, svg).toDataURL('image/png');
+      else if (/^(debit2?|credit2?)$/.test(kind)) b[kind] = fitted(img, 640, 420, svg).toDataURL('image/png');
       else if (kind === 'icon') { b.icon = fitted(trim(fitted(img, 512, 512, svg)), 64, 64).toDataURL('image/png'); b.autoIcon = false; }
       else {
         var full = fitted(img, 900, 420, svg), cut = cutBackground(full), clear = trim(cut ? cut.canvas : full);
@@ -128,10 +129,16 @@
     chip('Clutch', C.SOURCE, !cur, function () { choose(null); }); brands.forEach(function (b) { chip(b.name || 'New brand', b.primary, cur === b, function () { choose(b); }); }); if (cur) chip('+ New brand', null, false, add);
     $('#builtin').hidden = !!cur; $('#form').hidden = !cur; if (!cur) return;
     [['#name', cur.name], ['#short', cur.short], ['#hex', cur.primary], ['#creditName', cur.creditName || ''], ['#credit2Name', cur.credit2Name || '']].forEach(function (x) { var i = $(x[0]); if (i !== document.activeElement) i.value = x[1]; }); $('#pick').value = cur.primary; $('#eg').textContent = cur.short || 'Acme CU'; document.documentElement.style.setProperty('--p', cur.primary);
+    document.querySelectorAll('[data-name]').forEach(function (i) { var k = i.getAttribute('data-name'); if (i !== document.activeElement) i.value = (top(k) ? cur[k] : (cur.names || {})[k]) || ''; });
     fill($('[data-drop=logo]'), cur.logo, 'Drop the logo here, or click to choose it'); PICS.forEach(function (x) { fill($('[data-drop=' + x[0] + ']'), cur[x[0]], x[2]); $('[data-clear=' + x[0] + ']').hidden = !cur[x[0]] || (x[0] === 'white' && cur.autoWhite) || (x[0] === 'icon' && cur.autoIcon) || (x[0] === 'photo' && cur.noPhoto); }); $('#noPhoto').checked = !!cur.noPhoto; if (cur.noPhoto) fill($('[data-drop=photo]'), null, 'No photo: plain white');
     var sws = $('#sws'); sws.textContent = ''; (cur.colors || []).forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', 'Use ' + c + ' from the logo'); b.addEventListener('click', function () { setColor(c); }); sws.appendChild(b); });
     var k = C.whiteContrast(cur.primary); $('#warn').hidden = k >= 4.5; $('#warn span').textContent = 'White button text is hard to read on this color.';
   };
+  // Names of their own: each account and card of the demos, and the two debit card designs. `about` and `hide` (brand-runtime.js) have no field here: they come with a brand file and stay in it.
+  var FIELDS = [['debitName', 'First debit card'], ['debit2Name', 'Second debit card']].concat(C.NAMES.map(function (n) { return [n, n]; })), top = function (k) { return /^debit2?Name$/.test(k); };
+  FIELDS.forEach(function (x, i) { var d = document.createElement('div'), l = document.createElement('label'), n = document.createElement('input'); d.className = 'f'; d.style.marginTop = '12px'; l.htmlFor = n.id = 'nm' + i; l.textContent = x[1]; n.type = 'text'; n.maxLength = 48; n.autocomplete = 'off'; n.setAttribute('data-name', x[0]); d.appendChild(l); d.appendChild(n); $('#names').appendChild(d);
+    n.addEventListener('input', function () { if (top(x[0])) cur[x[0]] = n.value; else { cur.names = Object.assign({}, cur.names); if (n.value.trim()) cur.names[x[0]] = n.value; else delete cur.names[x[0]]; } changed(); }); });
+  var strings = function (o, max) { var r = {}; C.NAMES.forEach(function (n) { if (o && typeof o[n] === 'string' && o[n].trim()) r[n] = o[n].slice(0, max); }); return r; };
   var setColor = function (c) { cur.primary = c.toLowerCase(); cur.autoColor = false; $('#hex').value = cur.primary; changed(); };
   var add = function () { var b = newBrand(); brands.push(b); choose(b); };
   var frame = $('#prev'); var preview = function () { frame.src = 'about:blank'; setTimeout(function () { frame.src = screen; }, 0); };
@@ -154,7 +161,7 @@
   $('#save').addEventListener('click', function () { if (!cur.name.trim()) { fail('Add the credit union name first.'); $('#name').focus(); return; } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({ file: 'clutch-demo-brand' }, cur))], { type: 'application/json' })); a.download = cur.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-brand.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
   $('[data-open]').addEventListener('change', function (e) {
     var f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    f.text().then(function (t) { var o = JSON.parse(t); if (o.file !== 'clutch-demo-brand' || !C.valid(o)) throw 0; var b = newBrand(); ['name', 'short', 'primary'].forEach(function (k) { b[k] = String(o[k] || ''); }); ['autoShort', 'autoColor', 'autoWhite', 'autoIcon'].forEach(function (k) { b[k] = !!o[k]; }); b.noPhoto = !!o.noPhoto; b.colors = (Array.isArray(o.colors) ? o.colors : []).filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); }); ['creditName', 'credit2Name'].forEach(function (k) { if (typeof o[k] === 'string') b[k] = o[k].slice(0, 48); }); ['logo', 'white', 'icon', 'photo', 'debit', 'credit', 'credit2'].forEach(function (k) { if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o[k] || '')) b[k] = o[k]; }); brands.push(b); choose(b); changed(); }).catch(function () { fail('That is not a brand file from this page.'); });
+    f.text().then(function (t) { var o = JSON.parse(t); if (o.file !== 'clutch-demo-brand' || !C.valid(o)) throw 0; var b = newBrand(); ['name', 'short', 'primary'].forEach(function (k) { b[k] = String(o[k] || ''); }); ['autoShort', 'autoColor', 'autoWhite', 'autoIcon'].forEach(function (k) { b[k] = !!o[k]; }); b.noPhoto = !!o.noPhoto; b.colors = (Array.isArray(o.colors) ? o.colors : []).filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); }); ['creditName', 'credit2Name', 'debitName', 'debit2Name'].forEach(function (k) { if (typeof o[k] === 'string') b[k] = o[k].slice(0, 48); }); b.names = strings(o.names, 48); b.about = strings(o.about, 300); b.hide = (Array.isArray(o.hide) ? o.hide : []).filter(function (n) { return n === 'Classic Checking'; }); ['logo', 'white', 'icon', 'photo', 'debit', 'debit2', 'credit', 'credit2'].forEach(function (k) { if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o[k] || '')) b[k] = o[k]; }); brands.push(b); choose(b); changed(); }).catch(function () { fail('That is not a brand file from this page.'); });
   });
 
   db('readonly', function (s) { return s.getAll(); }).catch(function () { return []; }).then(function (all) {
